@@ -1,3 +1,5 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /embed/
+
 Sitemap: https://longmontleakrepairpros.com/sitemap.xml

@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="robots" content="noindex, follow">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Leak Cost Calculator | Longmont Leak Repair Pros</title>
+  <title>Leak Cost Calculator Embed | Longmont Leak Repair Pros</title>
+<link rel="canonical" href="https://longmontleakrepairpros.com/embed/leak-cost-calculator/">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     body{font-family:system-ui,-apple-system,sans-serif;font-size:15px;background:transparent;padding:1rem;}
@@ -85,7 +87,7 @@
   <p class="cost-hl" id="e-main"></p>
   <p style="font-size:.875rem;color:#4a5568;" id="e-break"></p>
   <p class="note" id="e-block" style="display:none;"></p>
-  <p class="note wqa" id="e-wqa" style="display:none;">Longmont caps sewer charges at your Winter Quarter Average during irrigation season (March through November). This outdoor leak adds only to the water bill, not wastewater during those months.</p>
+  <p class="note wqa" id="e-wqa" style="display:none;">Wastewater is estimated at the published metered volume charge. Check your bill to see how it is calculated for your account.</p>
 </div>
 
 <p class="footer-link">Powered by <a href="https://longmontleakrepairpros.com" target="_blank" rel="noopener">Longmont Leak Repair Pros</a></p>
@@ -126,7 +128,7 @@
     document.getElementById("e-gpd").textContent=fmt(gpd,1);
     document.getElementById("e-gpm").textContent=fmt(gpm,0);
     document.getElementById("e-gpy").textContent=fmt(gpy,0);
-    var wc=calcWater(gpm), irrig=(t==="irrigation"), sc=irrig?0:(gpm/1000)*7.82, tot=wc+sc;
+    var wc=calcWater(gpm), irrig=false, sc=irrig?0:(gpm/1000)*7.82, tot=wc+sc;
     var mainEl=document.getElementById("e-main"), brkEl=document.getElementById("e-break");
     if(irrig){ mainEl.textContent="$"+fmt(wc)+"/mo on your water bill (water only). $"+fmt(wc*12)+"/yr."; brkEl.textContent="Wastewater not included: see WQA note."; }
     else { mainEl.textContent="About $"+fmt(tot)+"/mo and $"+fmt(tot*12)+"/yr on your Longmont bill."; brkEl.textContent="$"+fmt(wc)+" water + $"+fmt(sc)+" wastewater."; }
