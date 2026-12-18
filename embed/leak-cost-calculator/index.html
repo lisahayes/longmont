@@ -76,9 +76,14 @@
   <input type="number" id="e-count" value="1" min="1" max="20">
 </div>
 
+<div class="field">
+  <label for="e-water-rate">Your water rate from your bill ($ per 1,000 gallons, optional)</label>
+  <input type="number" id="e-water-rate" inputmode="decimal" min="0" max="10000" step="any" aria-describedby="e-rate-note">
+  <p id="e-rate-note" style="font-size:.8rem">Leave this blank to see volume only. The estimate uses only the water rate you enter. It does not include sewer, fixed fees, tiers or taxes.</p>
+</div>
 <button class="calc-btn" id="e-calc-btn">Calculate Cost</button>
 
-<div class="result" id="e-result">
+<div class="result" id="e-result" role="status" aria-live="polite">
   <div class="stat-row">
     <div class="stat"><span class="stat-num" id="e-gpd"></span><span class="stat-lbl">gal / day</span></div>
     <div class="stat"><span class="stat-num" id="e-gpm"></span><span class="stat-lbl">gal / month</span></div>
@@ -86,22 +91,12 @@
   </div>
   <p class="cost-hl" id="e-main"></p>
   <p style="font-size:.875rem;color:#4a5568;" id="e-break"></p>
-  <p class="note" id="e-block" style="display:none;"></p>
-  <p class="note wqa" id="e-wqa" style="display:none;">Wastewater is estimated at the published metered volume charge. Check your bill to see how it is calculated for your account.</p>
 </div>
 
 <p class="footer-link">Powered by <a href="https://longmontleakrepairpros.com" target="_blank" rel="noopener">Longmont Leak Repair Pros</a></p>
 
 <script>
 (function() {
-  function calcWater(lkMo) {
-    var b = 4000, t = b + lkMo, c = 0;
-    c += (Math.max(0, Math.min(t,5000)-Math.min(b,5000))/1000)*4.84;
-    c += (Math.max(0, Math.min(t,15000)-Math.max(Math.min(b,15000),5000))/1000)*7.27;
-    c += (Math.max(0, Math.min(t,35000)-Math.max(Math.min(b,35000),15000))/1000)*9.69;
-    if(t>35000) c += ((t-Math.max(b,35000))/1000)*13.08;
-    return Math.max(0,c);
-  }
   function fmt(n,d){return n.toFixed(d!==undefined?d:2);}
 
   var typeEl = document.getElementById("e-type");
@@ -117,6 +112,7 @@
     btn.addEventListener("click", function() { document.getElementById("e-drips").value = btn.dataset.val; });
   });
 
+  document.getElementById("e-water-rate").addEventListener("input", function() { document.getElementById("e-result").style.display="none"; });
   document.getElementById("e-calc-btn").addEventListener("click", function() {
     var t = typeEl.value, cnt = Math.max(1, parseFloat(document.getElementById("e-count").value)||1), gpd = 0;
     if(t==="drip") { var dpm=parseFloat(document.getElementById("e-drips").value)||60; gpd=(dpm*60*24)/15140; }
@@ -128,13 +124,12 @@
     document.getElementById("e-gpd").textContent=fmt(gpd,1);
     document.getElementById("e-gpm").textContent=fmt(gpm,0);
     document.getElementById("e-gpy").textContent=fmt(gpy,0);
-    var wc=calcWater(gpm), irrig=false, sc=irrig?0:(gpm/1000)*7.82, tot=wc+sc;
+    var rate = document.getElementById("e-water-rate");
     var mainEl=document.getElementById("e-main"), brkEl=document.getElementById("e-break");
-    if(irrig){ mainEl.textContent="$"+fmt(wc)+"/mo on your water bill (water only). $"+fmt(wc*12)+"/yr."; brkEl.textContent="Wastewater not included: see WQA note."; }
-    else { mainEl.textContent="About $"+fmt(tot)+"/mo and $"+fmt(tot*12)+"/yr on your Longmont bill."; brkEl.textContent="$"+fmt(wc)+" water + $"+fmt(sc)+" wastewater."; }
-    document.getElementById("e-wqa").style.display=irrig?"block":"none";
-    var bk=document.getElementById("e-block");
-    if((4000+gpm)>5000){bk.style.display="block";bk.textContent="Usage may reach Block 2 pricing at $7.27/1,000 gal.";}else{bk.style.display="none";}
+    if (!rate.reportValidity()) { document.getElementById("e-result").style.display="none"; return; }
+    if (rate.value === "") { mainEl.textContent="Water volume only. No rate was entered."; }
+    else { var amount = Number(rate.value) / 1000; mainEl.textContent="Estimated water-only cost: $" + fmt(gpm * amount) + "/month or $" + fmt(gpy * amount) + "/year."; }
+    brkEl.textContent="Projection assumes steady use. It does not estimate your total bill, sewer, fixed fees, tiers or taxes.";
     document.getElementById("e-result").style.display="block";
   });
 })();
